@@ -16366,7 +16366,7 @@ function zaxiraBulutdan(id){ try{ window.intizomBulutdanQaytar(id); }catch(e){} 
    buni tashqaridan aniqlab bo'lmasdi.
    ================================================================== */
 var ILOVA_VERSIYA = '103';
-var NASHR = '70';   /* qaysi fayl ishlayotganini bilish uchun */
+var NASHR = '71';   /* qaysi fayl ishlayotganini bilish uchun */
 
 /* ==================================================================
    SINXRON O'Z-O'ZINI TUZATADI                          17.09.2026
@@ -18674,6 +18674,16 @@ window.QRKod=M["index"];
   <div class="mtitle">&#128260; Ma'lumotni tiklash</div>
   <div style="font-size:13.5px;color:var(--t2);line-height:1.6;margin-bottom:16px">
     Ma'lumot yo'qolgan bo'lsa, avvalgi holatga qaytarish mumkin.
+  </div>
+  <!-- 11.12.2026: yangi telefonga kirganda yozuvlar ko'rinmay qolsa, shu tugma
+       serverdagi hamma yozuvni qaytaradi. Funksiya ilgari ham bor edi, lekin
+       uni ishga tushiradigan tugma hech qayerda yo'q edi. -->
+  <div style="background:rgba(30,140,140,.10);border:1px solid rgba(30,140,140,.30);border-radius:14px;padding:13px 14px;margin-bottom:18px">
+    <div style="font-size:14px;font-weight:700;margin-bottom:3px">&#9729;&#65039; Yozuvlar ko'rinmayaptimi?</div>
+    <div style="font-size:13px;color:var(--t2);line-height:1.55;margin-bottom:10px">
+      Yangi telefonga kirgan bo'lsangiz, serverdagi odat va rejalaringizni qaytaradi. Hech narsa o'chmaydi &mdash; faqat qo'shiladi.
+    </div>
+    <button class="btn btn-g btn-block" onclick="qurilmaTenglash()">Serverdan qaytarish</button>
   </div>
   <div style="font-size:13.5px;font-weight:700;color:var(--text);margin-bottom:8px">Telefondagi nusxalar</div>
   <div id="zax-mahalliy" style="margin-bottom:18px"></div>
