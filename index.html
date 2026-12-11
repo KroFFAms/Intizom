@@ -1178,7 +1178,7 @@
       </div>
       <div class="sitem" onclick="openM('parol-modal')">
         <div class="sicon" style="background:rgba(239,68,68,.12)">&#128274;</div>
-        <div class="u-f1"><div class="u-b15">Parol himoya</div><div class="u-t14" id="parol-desc">O&#39;rnatilmagan</div></div>
+        <div class="u-f1"><div class="u-b15">Kirish PIN kodi</div><div class="u-t14" id="parol-desc">O&#39;rnatilmagan</div></div>
         <span class="u-t2">&#8250;</span>
       </div>
       <div class="sitem" onclick="guvohTanla()">
@@ -1195,7 +1195,7 @@
       
       <div class="sitem" onclick="openJurQulf()">
         <div class="sicon" style="background:rgba(139,103,219,.12)">&#128211;</div>
-        <div class="u-f1"><div class="u-b15">Kundalik qulfi</div><div class="u-t14" id="jurqulf-desc">O&#39;rnatilmagan &mdash; matn ochiq saqlanadi</div></div>
+        <div class="u-f1"><div class="u-b15">Kundalik shifri</div><div class="u-t14" id="jurqulf-desc">O&#39;rnatilmagan &mdash; matn ochiq saqlanadi</div></div>
         <span class="u-t2">&#8250;</span>
       </div>
       <div class="sitem" onclick="shriftOyna()">
@@ -1203,14 +1203,14 @@
         <div class="u-f1"><div class="u-b15">Shrift o&#39;lchami</div><div class="u-t14" id="shrift-desc">O&#39;rtacha</div></div>
         <span class="u-t2">&#8250;</span>
       </div>
-      <div class="sitem" onclick="tilOyna()" data-notr="1">
+      <div class="sitem" id="til-eski-qator" onclick="tilOyna()" data-notr="1">
         <div class="sicon" style="background:rgba(30,140,140,.12)">&#127760;</div>
         <div class="u-f1"><div class="u-b15">Til</div><div class="u-t14" id="til-soz-desc">O&#39;zbekcha</div></div>
         <span class="u-t2">&#8250;</span>
       </div>
       <div class="sitem" onclick="lockApp()">
         <div class="sicon" style="background:rgba(99,102,241,.12)">&#128682;</div>
-        <div class="u-f1"><div class="u-b15">Chiqish (qulflash)</div><div class="u-t14">Ilovani qulflab chiqish — qayta kirishda PIN so&#39;raydi</div></div>
+        <div class="u-f1"><div class="u-b15">Ekranni qulflash</div><div class="u-t14">Hisobdan chiqmaysiz — ilova yopiladi, qayta ochishda PIN so&#39;raladi</div></div>
         <span class="u-t2">&#8250;</span>
       </div>
       <div class="sitem" onclick="openM_screenTime()">
@@ -8921,8 +8921,74 @@ function renderSport(){
 }
 /* Eski toggleDark olib tashlandi (04.09.2026) — pastdagi tema tizimidagi
    toggleDark() ishlaydi, bu esa uni bekor qilib turgan edi. */
+/* ==================================================================
+   SOZLAMA: ASOSIY VA QO'SHIMCHA                 11.12.2026
+   Yigirmata qator bir ustunda turardi — kerakli narsani topish
+   qiyin edi. Endi kundalik ishlatiladiganlari yuqorida qoladi,
+   qolgani "Qo'shimcha" ichiga yig'iladi. Hech narsa o'chirilmaydi,
+   bir bosishda ochiladi.
+   ================================================================== */
+var SOZ_QOSHIMCHA = ['Versiya','Maxfiylik siyosati','Taymer','Guvoh',
+  'Kundalik shifri','Shrift o\'lchami','Ekranni qulflash',
+  'Ijtimoiy tarmoq taqiqi','Eksport','Import / tiklash'];
+/* Toza yadro (test qilinadi) */
+function _sozNormal(nom){
+  return String(nom||'').replace(/[\u2018\u2019\u02BC\u2032]/g,"'").replace(/\s+/g,' ').trim().toLowerCase();
+}
+function _sozQoshimchami(nom){
+  var n = _sozNormal(nom);
+  for(var i=0;i<SOZ_QOSHIMCHA.length;i++){
+    if(_sozNormal(SOZ_QOSHIMCHA[i]) === n) return true;
+  }
+  return false;
+}
+var _sozOchiq = false;
+function sozQoshimchaToggle(){
+  _sozOchiq = !_sozOchiq;
+  var q = document.getElementById('soz-qoshimcha');
+  var b = document.getElementById('soz-qoshimcha-btn');
+  if(q) q.style.display = _sozOchiq ? 'block' : 'none';
+  if(b) b.textContent = _sozOchiq ? '\u2039' : '\u203A';
+}
+function sozYigishtir(){
+  try{
+    var sz = document.getElementById('page-sozlama');
+    if(!sz || sz.querySelector('#soz-qoshimcha')) return;
+    var kochadi = [];
+    Array.prototype.forEach.call(sz.querySelectorAll('.sitem'), function(el){
+      var t = el.querySelector('.u-b15');
+      if(t && _sozQoshimchami(t.textContent)) kochadi.push(el);
+    });
+    if(!kochadi.length) return;
+    var oxirgi = kochadi[kochadi.length-1];
+    var karta = oxirgi.parentNode;
+    var bosh = document.createElement('div');
+    bosh.className = 'sitem';
+    bosh.style.cursor = 'pointer';
+    bosh.setAttribute('onclick','sozQoshimchaToggle()');
+    bosh.innerHTML = '<div class="sicon" style="background:rgba(100,116,139,.14)">\u2699\uFE0F</div>'+
+      '<div class="u-f1"><div class="u-b15">Qo\'shimcha sozlamalar</div>'+
+      '<div class="u-t14">Versiya, eksport, shrift, qulf va boshqalar</div></div>'+
+      '<span class="u-t2" id="soz-qoshimcha-btn">\u203A</span>';
+    var quti = document.createElement('div');
+    quti.id = 'soz-qoshimcha';
+    quti.style.display = 'none';
+    karta.insertBefore(bosh, oxirgi.nextSibling);
+    karta.insertBefore(quti, bosh.nextSibling);
+    kochadi.forEach(function(el){ quti.appendChild(el); });
+    /* Bayroqli til qatori keyinroq qo'shiladi va eski "Til" qatorining
+       yoniga tushadi — u yashirilgani uchun qo'shimcha ichida qolib
+       ketishi mumkin. Shuni asosiy ro'yxatga qaytaramiz. */
+    try{
+      var tq = document.getElementById('til-qator');
+      if(tq && quti.contains(tq)) karta.insertBefore(tq, bosh);
+    }catch(e){ console.warn('til qatori joyi', e); }
+  }catch(e){ console.warn('sozYigishtir', e); }
+}
+
 function renderSozlama(){
   try{ jinsQollash(); }catch(e){ console.warn('renderSozlama jins', e); }
+  try{ sozYigishtir(); }catch(e){ console.warn('renderSozlama yigish', e); }
   try{
     var p=state.profil||{name:'Foydalanuvchi',job:'',motto:'',avatar:''};
     /* kirishda kiritilgan ism — profil hali to'ldirilmagan bo'lsa ishlatamiz */
@@ -9577,6 +9643,12 @@ window.intizomTest = function(){
   t('tozalash turi', TZ[1].tur, 'reja');
   t('bog\'langan boshqa ish qoladi', TZ.some(function(x){return x.id===7;}), false);
   t('bog\'langan namozning o\'zi ketadi', TZ.some(function(x){return x.id===8;}), true);
+  /* 11.12.2026: sozlama bo'linishi */
+  t('soz qoshimcha versiya', _sozQoshimchami('Versiya'), true);
+  t('soz qoshimcha shrift', _sozQoshimchami('Shrift o\u2019lchami'), true);
+  t('soz asosiy til', _sozQoshimchami('Til'), false);
+  t('soz asosiy bildirishnoma', _sozQoshimchami('Bildirishnomalar'), false);
+  t('soz asosiy tiklash', _sozQoshimchami('Ma\'lumotni tiklash'), false);
   var AJ = _aiJadvalFiltr([
     {soat:'07:00',vazifa:'Yugurish'}, {soat:'08:00',vazifa:'Suv ichish'},
     {soat:'09:00',vazifa:'Bank'},     {soat:'10:00',vazifa:'Bomdod namozi'},
@@ -16450,7 +16522,7 @@ function zaxiraBulutdan(id){ try{ window.intizomBulutdanQaytar(id); }catch(e){} 
    buni tashqaridan aniqlab bo'lmasdi.
    ================================================================== */
 var ILOVA_VERSIYA = '103';
-var NASHR = '73';   /* qaysi fayl ishlayotganini bilish uchun */
+var NASHR = '76';   /* qaysi fayl ishlayotganini bilish uchun */
 
 /* ==================================================================
    SINXRON O'Z-O'ZINI TUZATADI                          17.09.2026
@@ -17268,6 +17340,17 @@ window.addEventListener('intizom-bulut-yangilandi', function(){
         }).join('')+
       '</div>';
     sitem.parentNode.insertBefore(d, sitem.nextSibling);
+    /* 11.12.2026: sozlamada ikkita til qatori turardi — eskisi
+       (faqat o'zbekcha ro'yxat) endi yashiriladi, bayroqli qator qoladi. */
+    try{
+      var eski = document.getElementById('til-eski-qator');
+      if(eski) eski.style.display = 'none';
+      var quti2 = document.getElementById('soz-qoshimcha');
+      var bosh2 = document.getElementById('soz-qoshimcha-btn');
+      if(quti2 && quti2.contains(d) && bosh2 && bosh2.parentNode){
+        quti2.parentNode.insertBefore(d, bosh2.parentNode);
+      }
+    }catch(e){ console.warn('til eski qator', e); }
     tilTugmalarniYangila();
   }
 
