@@ -5761,6 +5761,15 @@ function takrorBanner(qayer){
 /* Qo'shayotganda tekshiruv. Qaytaradi: Promise<davom etsinmi>.
    14.09.2026: confirm() o'rniga dlg.tasdiq — endi asinxron, chaqiruvchilar .then bilan. */
 function _takrorTekshir(nom, qayerga){
+  /* 11.12.2026: o'z bo'limi bor ish bu yerga qo'shilmaydi */
+  try{
+    var q = _modulQoida(nom);
+    if(q){
+      showNotif('ℹ\uFE0F ' + q.joy + ' bo\'limida sanaladi',
+        nom + ' — u yerda belgilansa, kunlik hisobga o\'zi tushadi. Ikki marta belgilash shart emas.');
+      return Promise.resolve(false);
+    }
+  }catch(e){ console.warn('_modulQoida', e); }
   var k = _nomKalit(nom); if(!k) return Promise.resolve(true);
   var bor = (qayerga==='odat') ? _rejaNomlari().indexOf(k)!==-1
                                : _odatNomlari().indexOf(k)!==-1;
@@ -7032,19 +7041,13 @@ var TAKLIF_REJA = [
   {nom:'Ota-onaga qo\'ng\'iroq',  icon:'☎️', color:'#E35199', start:'20:30', davom:15},
   {nom:'Oilaviy kechki ovqat',  icon:'🍽️', color:'#E35199', start:'19:30', davom:60},
   /* Salomatlik */
-  {nom:'Sport / mashq',         icon:'🏃', color:'#1E8C8C', start:'07:00', davom:60},
   {nom:'Yurish',                icon:'🚶', color:'#1E8C8C', start:'18:00', davom:30},
   {nom:'Dam olish',             icon:'☕', color:'#1E8C8C', start:'16:00', davom:30},
   {nom:'Uyquga tayyorgarlik',   icon:'🌙', color:'#64748B', start:'22:30', davom:30},
   /* Ta'lim */
-  {nom:'Kitob o\'qish',          icon:'📚', color:'#875DE5', start:'21:00', davom:30},
   {nom:'Dars / kurs',           icon:'📝', color:'#4F86E2', start:'19:00', davom:60},
-  {nom:'Til o\'rganish',         icon:'🔤', color:'#875DE5', start:'20:00', davom:30},
   /* Din */
-  {nom:'Qur\'on tilovati',       icon:'📖', color:'#DBBE24', start:'06:00', davom:20},
-  {nom:'Zikr',                  icon:'📿', color:'#DBBE24', start:'21:30', davom:15},
   /* Moliya */
-  {nom:'Hisob-kitob',           icon:'🧮', color:'#166B6B', start:'21:00', davom:20},
   {nom:'To\'lovlarni qilish',    icon:'💳', color:'#166B6B', start:'10:00', davom:20},
   /* Dam */
   {nom:'Do\'stlar bilan',        icon:'👥', color:'#875DE5', start:'18:00', davom:90},
@@ -7052,29 +7055,18 @@ var TAKLIF_REJA = [
 ];
 
 var TAKLIF_ODAT = [
-  {nom:'Erta turish',            icon:'🌅', color:'linear-gradient(135deg,#DB9725,#C9702A)', time:'05:30'},
-  {nom:'Erta yotish',            icon:'🌙', color:'linear-gradient(135deg,#64748B,#475569)', time:'23:00'},
-  {nom:'20 bet kitob o\'qish',    icon:'📚', color:'linear-gradient(135deg,#875DE5,#7F46E1)', time:'21:00'},
-  {nom:'Ertalabki mashq',        icon:'🏋️', color:'linear-gradient(135deg,#1E8C8C,#166B6B)', time:'06:30'},
   {nom:'30 daqiqa yurish',       icon:'🚶', color:'linear-gradient(135deg,#1E8C8C,#166B6B)', time:'07:00'},
-  {nom:'Qur\'on o\'qish',          icon:'📖', color:'linear-gradient(135deg,#DBBE24,#DB9725)', time:'06:00'},
-  {nom:'Zikr aytish',            icon:'📿', color:'linear-gradient(135deg,#DBBE24,#DB9725)', time:'21:30'},
-  {nom:'Kundalik yozish',        icon:'📔', color:'linear-gradient(135deg,#875DE5,#7F46E1)', time:'22:00'},
   {nom:'Ertaga reja tuzish',     icon:'🗓️', color:'linear-gradient(135deg,#4F86E2,#3268DE)', time:'22:00'},
-  {nom:'Tilga 15 daqiqa',        icon:'🔤', color:'linear-gradient(135deg,#E35199,#DC2677)', time:'20:00'},
   {nom:'Telefonni kam ishlatish',icon:'📵', color:'linear-gradient(135deg,#64748B,#475569)', time:''},
   {nom:'Shirinlikdan tiyilish',  icon:'🍬', color:'linear-gradient(135deg,#E35050,#DC2626)', time:''},
   {nom:'Meva-sabzavot yeyish',   icon:'🥗', color:'linear-gradient(135deg,#1E8C8C,#166B6B)', time:''},
-  {nom:'Vaqtida ovqatlanish',    icon:'🍽️', color:'linear-gradient(135deg,#DB9725,#C9702A)', time:''},
   {nom:'Ota-onaga qo\'ng\'iroq',   icon:'☎️', color:'linear-gradient(135deg,#E35199,#DC2677)', time:'20:30'},
   {nom:'Ehson qilish',           icon:'🤲', color:'linear-gradient(135deg,#DBBE24,#DB9725)', time:''},
   {nom:'Shukr yozish',           icon:'🙏', color:'linear-gradient(135deg,#875DE5,#7F46E1)', time:'22:00'},
   {nom:'Tabassum qilish',        icon:'😊', color:'linear-gradient(135deg,#E35199,#DC2677)', time:''},
   {nom:'G\'iybat qilmaslik',      icon:'🤐', color:'linear-gradient(135deg,#64748B,#475569)', time:''},
-  {nom:'Cho\'zilish mashqlari',   icon:'🤸', color:'linear-gradient(135deg,#1E8C8C,#166B6B)', time:'07:30'},
   {nom:'Nafas mashqi',           icon:'🌬️', color:'linear-gradient(135deg,#4F86E2,#3268DE)', time:''},
   {nom:'Quyoshga chiqish',       icon:'☀️', color:'linear-gradient(135deg,#DB9725,#C9702A)', time:'08:00'},
-  {nom:'Xarajatni yozish',       icon:'🧾', color:'linear-gradient(135deg,#166B6B,#0F4D4D)', time:'21:00'},
   {nom:'Xona tartibi',           icon:'🛏️', color:'linear-gradient(135deg,#DB9725,#C9702A)', time:'08:00'},
   {nom:'Kechqurun ekransiz',     icon:'🌘', color:'linear-gradient(135deg,#64748B,#475569)', time:'22:00'},
   {nom:'Kofeni kamaytirish',     icon:'☕', color:'linear-gradient(135deg,#8E3B2F,#6B2C23)', time:''}
@@ -9488,6 +9480,19 @@ window.intizomTest = function(){
   t('modul suv', _modulIsh('3 litr suv ichish'), 'Suv');
   t('modul namoz', _modulIsh('Peshin namozi'), 'Namoz');
   t('modul oddiy ish', _modulIsh('Bankka borish'), '');
+  /* 11.12.2026: har ish bitta joyda */
+  t('modul erta turish', _modulIsh('Erta turish'), 'Uyqu');
+  t('modul kundalik', _modulIsh('Kundalik yozish'), 'Kundalik');
+  t('modul kitob', _modulIsh('20 bet kitob o\'qish'), 'Kitob');
+  t('modul zikr', _modulIsh('Zikr aytish'), 'Zikr');
+  t('modul xarajat', _modulIsh('Xarajatni yozish'), 'Moliya');
+  t('modul mashq', _modulIsh('Ertalabki mashq'), 'Sport');
+  t('modul suv litr', _modulIsh('3 litr suv ichish'), 'Suv');
+  t('modul namoz nomi', _modulIsh('Peshin namozi'), 'Namoz');
+  /* bog'langan rejalar to'silmaydi — ular boshqa ish */
+  t('bog\'langan reja o\'tadi', _modulIsh('Peshindan keyin kitob o\'qish'), '');
+  t('suvli boshqa ish o\'tadi', _modulIsh('Suv quvurini almashtirish'), '');
+  t('kitobli boshqa ish o\'tadi', _modulIsh('Kitob sotib olish'), '');
   var AJ = _aiJadvalFiltr([
     {soat:'07:00',vazifa:'Yugurish'}, {soat:'08:00',vazifa:'Suv ichish'},
     {soat:'09:00',vazifa:'Bank'},     {soat:'10:00',vazifa:'Bomdod namozi'},
@@ -9496,8 +9501,9 @@ window.intizomTest = function(){
     {soat:'15:00',vazifa:'Xarid'},    {soat:'16:00',vazifa:'Dars'}
   ]);
   t('ai chegara 6 ta', AJ.royxat.length, 6);
-  t('ai modul chiqarildi', AJ.modul, ['Suv','Namoz']);
-  t('ai ortiqcha sanaldi', AJ.ortiqcha, 2);
+  /* 11.12.2026: Kitob ham o'z bo'limiga ega bo'ldi */
+  t('ai modul chiqarildi', AJ.modul, ['Suv','Namoz','Kitob']);
+  t('ai ortiqcha sanaldi', AJ.ortiqcha, 1);
   t('ai suv yo\'q', AJ.royxat.some(function(x){return /suv/i.test(x.vazifa);}), false);
   /* 23.10.2026: jins va uzr */
   t('jins sorov kerak', _jinsSorovKerak('', null, '2026-10-23'), true);
@@ -14646,12 +14652,46 @@ var AI_REJA_CHEGARA = 6;
 
 /* Alohida bo'limda sanaladigan ish bo'lsa — shu bo'lim nomini
    qaytaradi, aks holda ''. Toza yadro (test qilinadi). */
+/* ==================================================================
+   HAR ISH FAQAT BITTA JOYDA SANALSIN            11.12.2026
+   Ilovada o'z bo'limi bor ishlar (suv, namoz, sport, uyqu,
+   kundalik, Qur'on, kitob, til, xarajat) Odat va Rejaga ham
+   yozilardi. Natijada bitta ish ikki-uch joyda belgilanishi
+   kerak bo'lardi; hech kim buni qilmaydi, ikkala raqam ham
+   noto'g'ri chiqadi, zanjir esa bekordan uziladi.
+   Endi bunday ish qo'shilmaydi — ilova qaysi bo'limda
+   sanalishini aytadi.
+
+   Diqqat: faqat ISHNING O'ZI to'siladi. "Peshindan keyin kitob
+   o'qish" kabi bog'langan rejalar o'taveradi — ular boshqa ish. */
+var MODUL_QOIDA = [
+  { bolim:'Suv',      joy:'Suv',       re:/^(\d+\s*(litr|stakan)?\s*)?suv(\s*(ichish|ichmoq|ich))?$|suv\s*ich/i },
+  { bolim:'Namoz',    joy:'Din → Namoz',
+    re:/^(namoz(\s*o['‘]?qish)?|(bomdod|peshin|asr|shom|xufton|tahajjud)(\s*namozi?)?(\s*o['‘]?qish)?|besh\s*vaqt\s*namoz)$/i },
+  { bolim:'Ratsion',  joy:'Ratsion',   re:/kaloriya|ratsion|^(vaqtida\s*)?ovqatlanish$/i },
+  { bolim:'Sport',    joy:'Sport',     re:/^(ertalabki\s*)?(mashq|sport)(\s*qilish)?$|^cho['‘]zilish\s*mashqlari$/i },
+  { bolim:'Uyqu',     joy:'Uyqu',      re:/^(erta\s*(turish|yotish)|uyqu(ni)?\s*(yozish|belgilash))$/i },
+  { bolim:'Kundalik', joy:'Kundalik',  re:/^kundalik(\s*yozish)?$/i },
+  { bolim:'Qur\'on',  joy:'Din → Qur\'on', re:/^(qur['‘]?on(\s*(o['‘]?qish|tilovati))?|juz\s*o['‘]?qish)$/i },
+  { bolim:'Zikr',     joy:'Din → Zikr',  re:/^zikr(\s*aytish)?$/i },
+  { bolim:'Kitob',    joy:'Kitoblar',  re:/^(\d+\s*(bet|sahifa)\s*)?kitob(\s*o['‘]?qish)?$/i },
+  { bolim:'Til',      joy:'Ingliz tili', re:/^(ingliz\s*tili|til\s*o['‘]?rganish|tilga\s*\d+\s*daqiqa)$/i },
+  { bolim:'Moliya',   joy:'Moliya',    re:/^(xarajat(ni)?\s*yozish|hisob-kitob)$/i }
+];
+/* Toza yadro (test qilinadi): ish qaysi bo'limga tegishli.
+   Qaytaradi: {bolim, joy} yoki null */
+function _modulQoida(nom){
+  var t = String(nom||'').trim();
+  if(!t) return null;
+  for(var i=0;i<MODUL_QOIDA.length;i++){
+    if(MODUL_QOIDA[i].re.test(t)) return MODUL_QOIDA[i];
+  }
+  return null;
+}
+/* Eski nom — AI reja filtri shuni chaqiradi */
 function _modulIsh(nom){
-  var t = String(nom||'').toLowerCase();
-  if(/suv|ichimlik\s*suv/.test(t)) return 'Suv';
-  if(/namoz|bomdod|peshin|asr|shom|xufton|tahajjud/.test(t)) return 'Namoz';
-  if(/kaloriya|ratsion/.test(t)) return 'Ratsion';
-  return '';
+  var q = _modulQoida(nom);
+  return q ? q.bolim : '';
 }
 /* AI jadvalini filtrlaydi. Qaytaradi: {royxat, modul:[nom...], ortiqcha:n} */
 function _aiJadvalFiltr(jadval){
@@ -16326,7 +16366,7 @@ function zaxiraBulutdan(id){ try{ window.intizomBulutdanQaytar(id); }catch(e){} 
    buni tashqaridan aniqlab bo'lmasdi.
    ================================================================== */
 var ILOVA_VERSIYA = '103';
-var NASHR = '69';   /* qaysi fayl ishlayotganini bilish uchun */
+var NASHR = '70';   /* qaysi fayl ishlayotganini bilish uchun */
 
 /* ==================================================================
    SINXRON O'Z-O'ZINI TUZATADI                          17.09.2026
