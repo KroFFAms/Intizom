@@ -5743,6 +5743,80 @@ function takrorlanganlar(){
   return chiq;
 }
 
+/* ==================================================================
+   ESKI TAKRORLARNI TOZALASH                     11.12.2026
+   Yangi qoida faqat yangi yozuvni to'sadi. Ilgari qo'shilgan
+   "3 litr suv ichish" kabi yozuvlar Odat va Rejada qolib ketgan —
+   ular hamon ikki marta belgilashni talab qiladi. Shu chiziq
+   ularni topadi va bir bosishda olib tashlaydi.
+   ================================================================== */
+/* Toza yadro (test qilinadi): o'z bo'limi bor yozuvlar ro'yxati */
+function _modulTozalaRoyxat(odatlar, rejalar){
+  var chiq = [];
+  (odatlar||[]).forEach(function(o){
+    if(!o || !o.name) return;
+    var q = _modulQoida(o.name);
+    if(q) chiq.push({tur:'odat', id:o.id, nom:o.name, joy:q.joy});
+  });
+  (rejalar||[]).forEach(function(r){
+    if(!r || !r.name) return;
+    /* 11.12.2026: nomi namozning o'zi bo'lsa, namozga bog'langan
+       bo'lsa ham olib tashlanadi — u Din bo'limida sanaladi.
+       "Peshindan keyin kitob o'qish" kabi boshqa ish esa qoladi,
+       chunki uning nomi qoidalarga tushmaydi. */
+    var q = _modulQoida(r.name);
+    if(q) chiq.push({tur:'reja', id:r.id, nom:r.name, joy:q.joy});
+  });
+  return chiq;
+}
+function modulTakrorlari(){
+  try{
+    var rj = [];
+    try{ var o = rejaObyekt(); rj = o.bugun[bugunKun()] || []; }catch(e){ console.warn('modulTakror reja', e); }
+    return _modulTozalaRoyxat(state.odatlar || [], rj);
+  }catch(e){ console.warn('modulTakrorlari', e); return []; }
+}
+function modulTozala(){
+  try{
+    var t = modulTakrorlari();
+    if(!t.length){ showNotif('✅','Takror yozuv yo\'q'); return; }
+    var nomlar = t.map(function(x){ return x.nom; }).join(', ');
+    dlg.tasdiq('Takror yozuvlar olib tashlansinmi?',
+      nomlar + '\n\nBularning har biri o\'z bo\'limida sanaladi. Bu yerdan olib tashlansa, hisobingizga ta\'sir qilmaydi — faqat ikki marta belgilash kerak bo\'lmaydi.',
+      {ha:'Olib tashlash', emoji:'\uD83E\uDDF9'}).then(function(ok){
+        if(!ok) return;
+        var odatId = {}, rejaId = {};
+        t.forEach(function(x){ if(x.tur==='odat') odatId[x.id]=1; else rejaId[x.id]=1; });
+        try{
+          state.odatlar = (state.odatlar||[]).filter(function(o){ return !odatId[o.id]; });
+          S.s('i_odatlar', state.odatlar);
+        }catch(e){ console.warn('tozala odat', e); }
+        try{
+          var o = rejaObyekt(), k = bugunKun();
+          o.bugun[k] = (o.bugun[k]||[]).filter(function(r){ return !rejaId[r.id]; });
+          o.shablon = (o.shablon||[]).filter(function(r){ return !_modulQoida(r.name); });
+          S.s('i_reja', o); state.reja = o;
+        }catch(e){ console.warn('tozala reja', e); }
+        try{ renderOdat(); renderReja(); renderBosh(); }catch(e){ console.warn('tozala render', e); }
+        try{ hodisaYubor('modul_tozalandi'); }catch(e){ console.warn('tozala hodisa', e); }
+        showNotif('\uD83E\uDDF9 Tozalandi', t.length + ' ta takror yozuv olib tashlandi.');
+      });
+  }catch(e){ console.warn('modulTozala', e); }
+}
+/* Odat va Reja sahifalarining tepasidagi chiziq */
+function modulTakrorBanner(){
+  var t = modulTakrorlari();
+  if(!t.length) return '';
+  var royxat = t.slice(0,4).map(function(x){ return esc(x.nom); }).join(', ') + (t.length>4 ? ' va boshqalar' : '');
+  return '<div style="display:flex;align-items:center;gap:10px;padding:11px 14px;margin-bottom:12px;'+
+    'border-radius:14px;background:rgba(219,151,37,.10);border:1px solid rgba(219,151,37,.32)">'+
+    '<span style="font-size:19px">\uD83E\uDDF9</span>'+
+    '<div class="u-f1"><div style="font-size:14px;font-weight:700">O\'z bo\'limida sanaladi</div>'+
+    '<div class="u-t13">'+royxat+' — bu yerda ham turibdi. Ikki marta belgilash shart emas.</div></div>'+
+    '<button onclick="modulTozala()" class="btn btn-out" style="padding:6px 10px;font-size:12.5px">Tozalash</button>'+
+  '</div>';
+}
+
 /* Bo'lim tepasidagi ogohlantirish */
 function takrorBanner(qayer){
   var t = takrorlanganlar();
@@ -6518,7 +6592,7 @@ function renderOdat(){
   document.getElementById('odat-prog-b').style.width=(total?(done/total*100):0)+'%';
   const list=document.getElementById('odat-list');
   if(!state.odatlar.length){list.innerHTML=takrorBanner('odat')+'<div class="empty">🌱<br><br>Odat yo\'q<br><small>Har kuni takrorlanadigan ish qo\'shing &mdash;<br>vaqtli uyg\'onish, kitob o\'qish, mashq.<br>Bir marta bajariladigan ish Rejaga tegishli.</small></div>';return;}
-  list.innerHTML=takrorBanner('odat')+state.odatlar.map(o=>{
+  list.innerHTML=modulTakrorBanner()+takrorBanner('odat')+state.odatlar.map(o=>{
     const isDone=!!(o.hist&&o.hist[today]);
     const pct=Math.min((o.streak||0),30)/30*100;
     return '<div class="hcard'+(isDone?' done':'')+'">'+
@@ -7337,7 +7411,7 @@ function renderReja(){
   /* Ikkita chiziq birdan chiqsa ekran og'irlashadi — kecha qolgani
      bo'lsa, shablon taklifi keyingi kunga qoladi. */
   var _kecha = kechaRejaStrip();
-  list.innerHTML=takrorBanner('reja')+_kecha+(_kecha?'':rejaShablonStrip())+items.map(r=>{
+  list.innerHTML=modulTakrorBanner()+takrorBanner('reja')+_kecha+(_kecha?'':rejaShablonStrip())+items.map(r=>{
     var rParts=r.start.split(':');var sh=Number(rParts[0]),sm=Number(rParts[1]),sM=sh*60+sm;
     var ep=(r.end||r.start).split(':');var eh=Number(ep[0]),em=Number(ep[1]),eM=eh*60+em;
     const isNow=!r.done&&nowM>=sM&&nowM<eM;
@@ -9493,6 +9567,16 @@ window.intizomTest = function(){
   t('bog\'langan reja o\'tadi', _modulIsh('Peshindan keyin kitob o\'qish'), '');
   t('suvli boshqa ish o\'tadi', _modulIsh('Suv quvurini almashtirish'), '');
   t('kitobli boshqa ish o\'tadi', _modulIsh('Kitob sotib olish'), '');
+  var TZ = _modulTozalaRoyxat(
+    [{id:1,name:'3 litr suv ichish'},{id:2,name:'Ertalabki yugurish'}],
+    [{id:5,name:'Namoz o\'qish',start:'13:00'},{id:6,name:'Bankka borish',start:'09:00'},
+     {id:7,name:'Peshindan keyin kitob o\'qish',start:'14:00',namoz:'peshin'},
+     {id:8,name:'Asr namozi',start:'16:00',namoz:'asr'}]);
+  t('tozalash topdi', TZ.map(function(x){return x.nom;}),
+    ['3 litr suv ichish','Namoz o\'qish','Asr namozi']);
+  t('tozalash turi', TZ[1].tur, 'reja');
+  t('bog\'langan boshqa ish qoladi', TZ.some(function(x){return x.id===7;}), false);
+  t('bog\'langan namozning o\'zi ketadi', TZ.some(function(x){return x.id===8;}), true);
   var AJ = _aiJadvalFiltr([
     {soat:'07:00',vazifa:'Yugurish'}, {soat:'08:00',vazifa:'Suv ichish'},
     {soat:'09:00',vazifa:'Bank'},     {soat:'10:00',vazifa:'Bomdod namozi'},
@@ -16366,7 +16450,7 @@ function zaxiraBulutdan(id){ try{ window.intizomBulutdanQaytar(id); }catch(e){} 
    buni tashqaridan aniqlab bo'lmasdi.
    ================================================================== */
 var ILOVA_VERSIYA = '103';
-var NASHR = '71';   /* qaysi fayl ishlayotganini bilish uchun */
+var NASHR = '73';   /* qaysi fayl ishlayotganini bilish uchun */
 
 /* ==================================================================
    SINXRON O'Z-O'ZINI TUZATADI                          17.09.2026
