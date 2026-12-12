@@ -16522,7 +16522,7 @@ function zaxiraBulutdan(id){ try{ window.intizomBulutdanQaytar(id); }catch(e){} 
    buni tashqaridan aniqlab bo'lmasdi.
    ================================================================== */
 var ILOVA_VERSIYA = '103';
-var NASHR = '76';   /* qaysi fayl ishlayotganini bilish uchun */
+var NASHR = '77';   /* qaysi fayl ishlayotganini bilish uchun */
 
 /* ==================================================================
    SINXRON O'Z-O'ZINI TUZATADI                          17.09.2026
@@ -16571,6 +16571,50 @@ var NASHR = '76';   /* qaysi fayl ishlayotganini bilish uchun */
     var t = setInterval(function(){ if(orna() || ++n > 40) clearInterval(t); }, 500);
   }
 })();
+
+/* ==================================================================
+   TO'LIQ QAYTARISH                              12.12.2026
+   "Serverdan qaytarish" bosilganda "Farq topilmadi" chiqsa, sabab
+   odatda bitta: telefonda O'CHIRISH RO'YXATI (i_ochirilgan) turadi.
+   Unga tushgan yozuv serverdan qaytib kelmaydi — ataylab shunday
+   qilingan, aks holda o'chirgan narsangiz qayta paydo bo'laverardi.
+   Lekin telefon xotirasi tozalangan yoki yangi qurilmaga kirilgan
+   bo'lsa, o'sha ro'yxat noto'g'ri bo'lib qoladi va hamma yozuvni
+   to'sib turadi. Shu tugma o'sha ro'yxatni ham tozalaydi.
+   ================================================================== */
+function toliqQaytarish(){
+  try{
+    if(typeof window.intizomTenglashtir !== 'function'){
+      showNotif('\u26a0\ufe0f','Bulutga ulanmagan');
+      return;
+    }
+    dlg.tasdiq('To\'liq qaytarish',
+      'Serverdagi hamma yozuv qaytariladi — ilgari o\'chirganlaringiz ham qaytishi mumkin.\n\n' +
+      'Keraksizini keyin o\'chirasiz. Davom etamizmi?',
+      {ha:'Ha, qaytar', emoji:'\u2601\ufe0f'}).then(function(ok){
+        if(!ok) return;
+        var ochirilgan = 0;
+        try{
+          var v = localStorage.getItem('i_ochirilgan');
+          if(v){ ochirilgan = (JSON.parse(v)||[]).length || 0; }
+          localStorage.removeItem('i_ochirilgan');
+        }catch(e){ console.warn('ochirilgan tozalash', e); }
+        try{ _sinxronHolatTozala(); }catch(e){ console.warn('holat tozalash', e); }
+        showNotif('\ud83d\udd04 Qaytarilmoqda...','Biroz kuting');
+        window.intizomTenglashtir().then(function(){
+          try{ INTIZOM_YANGILA(); }catch(e){ console.warn('yangilash', e); }
+          try{ renderOdat(); renderReja(); renderBosh(); }catch(e){ console.warn('render', e); }
+          var od = 0; try{ od = (S.g('i_odatlar')||[]).length; }catch(e){}
+          showNotif('\u2705 Qaytarildi', od + ' ta odat tiklandi' +
+            (ochirilgan ? ' · o\'chirish ro\'yxatidan ' + ochirilgan + ' ta belgi olindi' : ''));
+          try{ hodisaYubor('toliq_qaytarildi'); }catch(e){ console.warn('hodisa', e); }
+        }).catch(function(e){
+          console.warn('toliqQaytarish', e);
+          showNotif('\u26a0\ufe0f','Tugallanmadi — internetni tekshiring');
+        });
+      });
+  }catch(e){ console.warn('toliqQaytarish', e); }
+}
 
 function _sinxronHolatTozala(){
   /* "yuborilgan" belgilarini o'chiradi — xotiradagi nusxasi bilan birga.
@@ -18851,6 +18895,7 @@ window.QRKod=M["index"];
       Yangi telefonga kirgan bo'lsangiz, serverdagi odat va rejalaringizni qaytaradi. Hech narsa o'chmaydi &mdash; faqat qo'shiladi.
     </div>
     <button class="btn btn-g btn-block" onclick="qurilmaTenglash()">Serverdan qaytarish</button>
+    <button class="btn btn-out btn-block" style="margin-top:8px" onclick="toliqQaytarish()">Baribir qaytmadimi?</button>
   </div>
   <div style="font-size:13.5px;font-weight:700;color:var(--text);margin-bottom:8px">Telefondagi nusxalar</div>
   <div id="zax-mahalliy" style="margin-bottom:18px"></div>
